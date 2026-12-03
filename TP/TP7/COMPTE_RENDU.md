@@ -173,7 +173,7 @@ Mise à jour puis retour arrière :
 
 Que faut-il sur le PC de déploiement ? Qu'est-ce qui n'y est **pas** ?
 
-…
+Il faut Docker, un dossier avec `compose.yaml`, un `.env` écrit à la main (`MAINTAI_IMAGE` et la clé API) et les dossiers `models/` et `data/` de l'artefact `maintai-modele`. Il n'y a **ni Python, ni le code source, ni Git, ni `Dockerfile`** : l'image est téléchargée depuis ghcr.io, jamais construite sur place.
 
 ## 5. Comparaison : MLflow + Docker + GitHub Actions, Kubeflow, Azure ML
 
@@ -181,23 +181,23 @@ Une page au plus. Complétez le tableau avec la démonstration et vos lectures.
 
 | Critère | Notre chaîne (MLflow, DVC, Docker, Actions) | Kubeflow | Azure ML |
 |---|---|---|---|
-| Où ça tourne | | | |
-| Ce qu'il faut installer ou payer | | | |
-| Suivi des expériences | | | |
-| Pipeline d'entraînement planifié | | | |
-| Mise en service du modèle | | | |
-| Surveillance | | | |
-| Quand ça vaut la complexité | | | |
+| Où ça tourne | nos PC, les machines GitHub Actions, n'importe quel PC avec Docker | un cluster Kubernetes (sur site ou dans le cloud) | le cloud Microsoft Azure (espace de travail Azure ML) |
+| Ce qu'il faut installer ou payer | outils gratuits et open source ; GitHub Actions et ghcr.io gratuits pour un dépôt public | un cluster Kubernetes à installer, administrer et payer (machines) ; Kubeflow lui-même est gratuit | un abonnement Azure : on paie le calcul, le stockage et les points de terminaison utilisés |
+| Suivi des expériences | MLflow (`mlflow.db`), données versionnées par DVC | composant Experiments / Kubeflow Pipelines (métadonnées des runs) ; MLflow peut s'y brancher | suivi des jobs intégré, compatible avec l'API MLflow |
+| Pipeline d'entraînement planifié | pas de planificateur : CI à chaque push (on pourrait ajouter un `schedule:` dans Actions) | Kubeflow Pipelines : étapes en conteneurs, exécutions planifiées et récurrentes | pipelines Azure ML, planifiés ou déclenchés |
+| Mise en service du modèle | image Docker publiée sur un tag, `docker compose` sur un PC ; retour arrière en changeant le tag dans `.env` | KServe : service sur Kubernetes, montée en charge, déploiements progressifs | points de terminaison gérés (en ligne ou par lots), répartition du trafic entre versions |
+| Surveillance | à la main : journal des requêtes, `/stats`, `python -m maintai.drift` | métriques du cluster (Prometheus, Grafana), à configurer | Azure Monitor et surveillance des modèles (dérive) intégrés |
+| Quand ça vaut la complexité | une petite équipe, un modèle, une machine : notre cas | plusieurs équipes, beaucoup de modèles, une infrastructure Kubernetes déjà en place | une organisation déjà sur Azure, qui veut un service géré plutôt qu'administrer des serveurs |
 
 Pour MaintAI aujourd'hui, que recommandez-vous, et à partir de quand changeriez-vous d'avis ?
 
-…
+Notre chaîne (MLflow, DVC, Docker, GitHub Actions) : un seul modèle léger, une API sur un PC, une équipe de quatre ; elle est gratuite, et tout ce qui compte est déjà couvert (tests à chaque push, image testée, retour arrière en une ligne, dérive détectée). Je changerais d'avis si MaintAI devait servir de nombreux sites ou beaucoup de requêtes (montée en charge, plusieurs machines), réentraîner régulièrement plusieurs modèles, ou si l'entreprise utilisait déjà Kubernetes (Kubeflow) ou Azure (Azure ML).
 
 ## 6. Décision : l'ADR 006
 
 Dans `docs/adr/006-deploiement.md` : comment l'image et le modèle arrivent sur le PC de déploiement, et comment revenir en arrière. Résumez en deux phrases :
 
-…
+L'image, testée et construite par la CI pour chaque tag `v*`, est téléchargée depuis ghcr.io par `docker compose up -d`, et le modèle arrive à part : l'artefact `maintai-modele` du même run, copié à côté de `compose.yaml`. Revenir en arrière consiste à remettre l'ancien tag dans la ligne `MAINTAI_IMAGE` du `.env` puis relancer `docker compose up -d`, en quelques secondes, sans Git ni reconstruction.
 
 ## 7. Questions de compréhension
 
@@ -212,10 +212,10 @@ Dans `docs/adr/006-deploiement.md` : comment l'image et le modèle arrivent sur 
 
 ## 8. Le rendu Git
 
-- Lien de la pull request : …
-- La CI est verte sur la pull request : oui / non
+- Lien de la pull request : https://github.com/wennbm06-afk/WennTP7/pull/2 (sprints 1 et 2), puis https://github.com/wennbm06-afk/WennTP7/pull/3 (v0.5.1, compte rendu, ADR 006)
+- La CI est verte sur la pull request : oui
 - Le tag `tp7` existe sur GitHub : oui / non
-- `git status` avant le commit : `.env`, `models/`, `logs/` ou `data/*.csv` apparaissaient-ils ? oui / non
+- `git status` avant le commit : `.env`, `models/`, `logs/` ou `data/*.csv` apparaissaient-ils ? non (exclus par le `.gitignore`)
 
 ## 9. Ce qui reste flou
 
