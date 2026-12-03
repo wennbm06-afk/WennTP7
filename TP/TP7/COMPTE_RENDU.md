@@ -136,17 +136,19 @@ Le nom complet de l'image publiée (dernière ligne de l'étape « Publier l'ima
 ghcr.io/wennbm06-afk/maintai:v0.5.0
 ```
 
-Sur le PC de déploiement (prénom du membre : …), sortie de `docker compose ps` :
+Sur le PC de déploiement (prénom du membre : Wenn), sortie de `docker compose ps` :
 
 ```
-(collez ici)
+NAME                 IMAGE                                 COMMAND                  SERVICE   CREATED          STATUS          PORTS
+maintai-prod-api-1   ghcr.io/wennbm06-afk/maintai:v0.5.0   "uvicorn maintai.api…"   api       27 seconds ago   Up 12 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+maintai-prod-ui-1    ghcr.io/wennbm06-afk/maintai:v0.5.0   "python -m streamlit…"   ui        20 seconds ago   Up 8 seconds    0.0.0.0:8501->8501/tcp, [::]:8501->8501/tcp
 ```
 
 | Essai, depuis un **autre** PC | Adresse utilisée | Réponse |
 |---|---|---|
 | `GET /health` | `http://<IP>:8000/health` | |
 | l'interface Streamlit | `http://<IP>:8501` | |
-| `simulate --url ... --hotter 15` | | |
+| `simulate --url ... --hotter 15` | `http://localhost:8000` (lancé sur le PC de déploiement) | `50 relevés envoyés à http://localhost:8000 : 16 alertes` |
 
 Sortie de `docker compose exec api python -m maintai.drift` sur le PC de déploiement :
 
@@ -167,9 +169,9 @@ Mise à jour puis retour arrière :
 
 | Étape | Valeur de `MAINTAI_IMAGE` | Version affichée dans `/docs` | Durée |
 |---|---|---|---|
-| version 1 | | | |
-| version 2 | | | |
-| retour arrière | | | |
+| version 1 | `ghcr.io/wennbm06-afk/maintai:v0.5.0` | 0.5.0 | premier déploiement |
+| version 2 | `ghcr.io/wennbm06-afk/maintai:v0.5.1` | 0.5.1 | ≈ 8 min : 7 min 36 s de téléchargement de l'image (connexion lente), puis ≈ 26 s de démarrage |
+| retour arrière | `ghcr.io/wennbm06-afk/maintai:v0.5.0` | 0.5.0 | ≈ 18 s : l'image est déjà en cache sur le PC, aucun téléchargement |
 
 Que faut-il sur le PC de déploiement ? Qu'est-ce qui n'y est **pas** ?
 
