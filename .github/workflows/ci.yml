@@ -47,6 +47,26 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: docker build -t maintai:ci .
+      # Exercice 5 : test de fumée. pytest importe le code ; ici on lance l'image elle-même.
+      - uses: actions/download-artifact@v8       # le modèle produit par le job test
+        with:
+          name: maintai-modele
+          path: TP/TP7
+      - name: Test de fumée (lancer l'image, /health, une prédiction)
+        run: |
+          docker run -d --name fumee -p 8000:8000 -e MAINTAI_API_KEY=fumee \
+            -v "$PWD/models:/app/models:ro" -v "$PWD/data:/app/data:ro" maintai:ci
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8000/health > health.json && break
+            sleep 1
+          done
+          cat health.json || { docker logs fumee; exit 1; }
+          grep -q '"model_loaded":true' health.json || { echo "modèle non chargé"; docker logs fumee; exit 1; }
+          curl -sf -X POST http://localhost:8000/v1/predict -H "X-API-Key: fumee" -H "Content-Type: application/json" \
+            -d '{"temperature_c": 72.5, "vibration_mm_s": 6.1, "load_pct": 85.0, "runtime_hours": 15000}' \
+            || { docker logs fumee; exit 1; }
+          echo
+          docker rm -f fumee
       - name: Publier l'image (tags v* seulement)
         if: startsWith(github.ref, 'refs/tags/v')   # seulement pour un tag v*
         run: |
