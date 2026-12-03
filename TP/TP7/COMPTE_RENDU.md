@@ -150,8 +150,8 @@ maintai-prod-ui-1    ghcr.io/wennbm06-afk/maintai:v0.5.0   "python -m streamlit�
 
 | Essai, depuis un **autre** PC | Adresse utilisée | Réponse |
 |---|---|---|
-| `GET /health` | `http://<IP>:8000/health` | |
-| l'interface Streamlit | `http://<IP>:8501` | |
+| `GET /health` | `http://<IP Wi-Fi>:8000/health`, depuis un téléphone sur le même Wi-Fi | `{"status":"ok","model_loaded":true}` |
+| l'interface Streamlit | `http://<IP Wi-Fi>:8501`, depuis le même téléphone | page « MaintAI · prédiction de panne » : 5000 relevés, taux de panne 13.6 %, température moyenne 59.8 °C |
 | `simulate --url ... --hotter 15` | `http://localhost:8000` (lancé sur le PC de déploiement) | `50 relevés envoyés à http://localhost:8000 : 16 alertes` |
 
 Sortie de `docker compose exec api python -m maintai.drift` sur le PC de déploiement :
